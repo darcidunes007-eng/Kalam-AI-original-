@@ -1,0 +1,296 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Security Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidVoice(voice) {
+      return voice in ['Clear', 'Calm', 'Friendly', 'Professional', 'Warm'];
+    }
+
+    function isValidSpeed(speed) {
+      return (speed is int || speed is float) && speed >= 0.5 && speed <= 2.0;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang.size() >= 2 && lang.size() <= 16 && lang.matches('^[a-zA-Z\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'preferredLanguage',
+          'preferredVoice',
+          'speechSpeed',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'preferredLanguage',
+          'preferredVoice',
+          'speechSpeed',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 120 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 254 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        isValidLanguage(data.preferredLanguage) &&
+        isValidVoice(data.preferredVoice) &&
+        isValidSpeed(data.speechSpeed) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId, conversationId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'language',
+          'voice',
+          'messageCount',
+          'lastMessagePreview',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'language',
+          'voice',
+          'messageCount',
+          'lastMessagePreview',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == conversationId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        isValidLanguage(data.language) &&
+        isValidVoice(data.voice) &&
+        data.messageCount is int &&
+        data.messageCount >= 0 &&
+        data.messageCount <= 10000 &&
+        data.lastMessagePreview is string &&
+        data.lastMessagePreview.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReferenceItem(ref) {
+      return ref is map &&
+        ref.keys().hasAll([
+          'title',
+          'url',
+          'purpose',
+          'domain',
+          'isOfficialGov',
+          'verified'
+        ]) &&
+        ref.keys().hasOnly([
+          'title',
+          'url',
+          'purpose',
+          'howToUse',
+          'domain',
+          'isOfficialGov',
+          'verified'
+        ]) &&
+        ref.title is string &&
+        ref.title.size() >= 1 &&
+        ref.title.size() <= 200 &&
+        ref.url is string &&
+        ref.url.size() >= 8 &&
+        ref.url.size() <= 500 &&
+        ref.url.matches('^https?://.*') &&
+        ref.purpose is string &&
+        ref.purpose.size() >= 1 &&
+        ref.purpose.size() <= 400 &&
+        (!('howToUse' in ref) || (ref.howToUse is string && ref.howToUse.size() <= 500)) &&
+        ref.domain is string &&
+        ref.domain.size() >= 1 &&
+        ref.domain.size() <= 160 &&
+        ref.isOfficialGov is bool &&
+        ref.verified is bool;
+    }
+
+    function isValidReferencesList(refs) {
+      return refs is list &&
+        refs.size() <= 5 &&
+        (refs.size() < 1 || isValidReferenceItem(refs[0])) &&
+        (refs.size() < 2 || isValidReferenceItem(refs[1])) &&
+        (refs.size() < 3 || isValidReferenceItem(refs[2])) &&
+        (refs.size() < 4 || isValidReferenceItem(refs[3])) &&
+        (refs.size() < 5 || isValidReferenceItem(refs[4]));
+    }
+
+    function isValidTranscriptMessage(data, userId, conversationId, messageId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'conversationId',
+          'role',
+          'text',
+          'language',
+          'sequence',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'conversationId',
+          'role',
+          'text',
+          'language',
+          'sequence',
+          'createdAt',
+          'references'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == messageId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.conversationId) &&
+        data.conversationId == conversationId &&
+        data.role in ['user', 'assistant', 'system'] &&
+        data.text is string &&
+        data.text.size() >= 1 &&
+        data.text.size() <= 8000 &&
+        isValidLanguage(data.language) &&
+        data.sequence is int &&
+        data.sequence >= 0 &&
+        data.sequence <= 100000 &&
+        data.createdAt is timestamp &&
+        (!('references' in data) || isValidReferencesList(data.references));
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'preferredLanguage',
+          'preferredVoice',
+          'speechSpeed',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(conversationId) &&
+          isOwner(userId) &&
+          isValidConversation(incoming(), userId, conversationId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) &&
+          isValidId(conversationId) &&
+          isOwner(userId) &&
+          isValidConversation(incoming(), userId, conversationId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'language',
+            'voice',
+            'messageCount',
+            'lastMessagePreview',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) &&
+          isValidId(conversationId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid;
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) &&
+            isValidId(conversationId) &&
+            isValidId(messageId) &&
+            isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) &&
+            isValidId(conversationId) &&
+            isValidId(messageId) &&
+            isOwner(userId) &&
+            isValidTranscriptMessage(incoming(), userId, conversationId, messageId) &&
+            incoming().createdAt == request.time &&
+            get(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+          allow update: if false;
+          allow delete: if isValidId(userId) &&
+            isValidId(conversationId) &&
+            isValidId(messageId) &&
+            isOwner(userId) &&
+            existing().ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}

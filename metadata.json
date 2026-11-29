@@ -1,0 +1,6 @@
+{
+  "name": "KALAM AI",
+  "description": "A real-time, multilingual, voice-first AI assistant powered by Gemini Live.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
