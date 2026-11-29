@@ -1,0 +1,14 @@
+services:
+  kalam-ai:
+    build: .
+    container_name: kalam-ai-assistant
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SEARCH_API_KEY: ${SEARCH_API_KEY:-}
+      GOOGLE_CSE_ID: ${GOOGLE_CSE_ID:-}
+      APP_URL: ${APP_URL:-}
+    restart: unless-stopped
