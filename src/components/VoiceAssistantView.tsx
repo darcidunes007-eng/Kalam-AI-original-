@@ -24,7 +24,9 @@ import {
 import type { TranscriptEntry } from '../utils/transcript';
 import { ConversationPanel } from './ConversationPanel';
 import { LanguageSelectorModal, VoiceSettingsModal } from './ControlPopovers';
+import { FallingStars } from './FallingStars';
 import { HistoryDrawer } from './HistoryDrawer';
+import { OrganicCloudWrapper } from './OrganicCloudWrapper';
 import { VoiceOrb } from './VoiceOrb';
 
 interface VoiceAssistantViewProps {
@@ -140,28 +142,23 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen lg:h-screen w-full bg-white text-slate-900 flex flex-col overflow-x-hidden lg:overflow-hidden">
-      {/* Subtle top tricolour accent line */}
-      <div aria-hidden="true" className="h-1 w-full flex shrink-0">
-        <div className="flex-1 bg-[#FF9933]" />
-        <div className="flex-1 bg-white" />
-        <div className="flex-1 bg-[#138808]" />
-      </div>
+    <div className="min-h-screen lg:h-screen w-full bg-[#231A15] text-[#FDFBF7] flex flex-col overflow-x-hidden lg:overflow-hidden relative">
+      <FallingStars />
 
       {/* Minimal Top Bar */}
-      <header className="px-4 sm:px-8 py-3 border-b border-slate-200/80 bg-white flex items-center justify-between gap-4 shrink-0">
-        <span className="text-lg font-bold font-display tracking-tight text-[#000080] whitespace-nowrap shrink-0">
+      <header className="px-4 sm:px-8 py-3.5 border-b border-[#38281F] bg-[#1C1512]/90 backdrop-blur-md flex items-center justify-between gap-4 shrink-0 relative z-10">
+        <span className="text-lg font-bold font-display tracking-tight text-[#FDFBF7] whitespace-nowrap shrink-0">
           KALAM AI
         </span>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsHistoryOpen(true)}
             aria-label="Open saved conversations"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2C211B] hover:bg-[#C68B59] hover:text-[#231A15] border border-[#38281F] text-xs font-medium text-[#FDFBF7] transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
           >
-            <History className="w-3.5 h-3.5 text-slate-600" />
+            <History className="w-3.5 h-3.5" />
             <span>History</span>
           </button>
 
@@ -169,9 +166,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
             type="button"
             onClick={() => void assistant.startNewConversation()}
             aria-label="Start new conversation"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2C211B] hover:bg-[#C68B59] hover:text-[#231A15] border border-[#38281F] text-xs font-medium text-[#FDFBF7] transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
           >
-            <Plus className="w-3.5 h-3.5 text-slate-600" />
+            <Plus className="w-3.5 h-3.5" />
             <span>New</span>
           </button>
 
@@ -179,16 +176,16 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
             type="button"
             onClick={() => void handleSignOutClick()}
             aria-label="Sign out"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2C211B] hover:bg-[#C68B59] hover:text-[#231A15] border border-[#38281F] text-xs font-medium text-[#FDFBF7] transition-colors cursor-pointer whitespace-nowrap min-h-[38px]"
           >
-            <LogOut className="w-3.5 h-3.5 text-slate-600" />
+            <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
 
       {/* Main Content: Voice + Text Stage & Clean Conversation Area */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-6 gap-6">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-6 gap-6 relative z-10">
         {/* Left / Top Assistant Controls Stage */}
         <section
           aria-label="Speak or describe your problem"
@@ -200,9 +197,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
               type="button"
               onClick={() => setIsLanguageOpen(true)}
               aria-label={`Change language, currently ${currentLang.name}`}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1C1512] hover:bg-[#2C211B] border border-[#38281F] text-xs sm:text-sm font-medium text-[#FDFBF7] transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
             >
-              <Globe className="w-4 h-4 text-[#FF9933] shrink-0" />
+              <Globe className="w-4 h-4 text-[#D4A373] shrink-0" />
               <span className="truncate max-w-[170px] sm:max-w-none">
                 {currentLang.name} ({currentLang.nativeName})
               </span>
@@ -212,9 +209,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
               type="button"
               onClick={() => setIsVoiceOpen(true)}
               aria-label={`Change voice settings, currently ${voiceLabel}`}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1C1512] hover:bg-[#2C211B] border border-[#38281F] text-xs sm:text-sm font-medium text-[#FDFBF7] transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#000080] shrink-0" />
+              <SlidersHorizontal className="w-4 h-4 text-[#D4A373] shrink-0" />
               <span>
                 Voice: {voiceLabel}
                 {speechSpeed !== 1.0 ? ` · ${speechSpeed}x` : ''}
@@ -222,29 +219,31 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
             </button>
           </div>
 
-          {/* Central Voice Orb + Microphone Primary Action */}
+          {/* Central Organic Cloud Voice Orb + Microphone Primary Action */}
           <div className="w-full flex flex-col items-center justify-center text-center my-auto py-1">
             {assistant.languageNotice && (
               <div
                 role="status"
-                className="mb-2 text-xs font-medium text-[#138808]"
+                className="mb-2 text-xs font-medium text-[#D4A373]"
               >
                 Language changed to {assistant.languageNotice.languageName} ·{' '}
                 {assistant.languageNotice.nativeName}
               </div>
             )}
 
-            <VoiceOrb
-              state={assistant.orbState}
-              inputLevelRef={assistant.inputLevelRef}
-              outputLevelRef={assistant.outputLevelRef}
-              outputFreqBinsRef={assistant.outputFreqBinsRef}
-              onToggle={assistant.toggleOrb}
-            />
+            <OrganicCloudWrapper state={assistant.orbState}>
+              <VoiceOrb
+                state={assistant.orbState}
+                inputLevelRef={assistant.inputLevelRef}
+                outputLevelRef={assistant.outputLevelRef}
+                outputFreqBinsRef={assistant.outputFreqBinsRef}
+                onToggle={assistant.toggleOrb}
+              />
+            </OrganicCloudWrapper>
 
             <p
               aria-live="polite"
-              className="mt-2 text-base font-medium text-slate-800"
+              className="mt-2 text-base font-medium text-[#FDFBF7]"
             >
               {assistant.statusMessage || ORB_INSTRUCTION_COPY[assistant.orbState]}
             </p>
@@ -255,7 +254,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                 <button
                   type="button"
                   onClick={assistant.toggleOrb}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#000080] hover:bg-[#000066] text-white text-sm font-medium shadow-sm transition-colors cursor-pointer whitespace-nowrap min-h-[46px] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF9933]/60"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4A3525] hover:bg-[#C68B59] hover:text-[#231A15] border border-[#5C4230] text-[#FDFBF7] text-sm font-medium shadow-md transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[46px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C68B59]"
                 >
                   <Mic className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Speak Your Problem</span>
@@ -265,7 +264,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                   <button
                     type="button"
                     onClick={assistant.stopSpeaking}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#000080] hover:bg-[#000066] text-white text-sm font-medium shadow-sm transition-colors cursor-pointer whitespace-nowrap min-h-[46px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#4A3525] hover:bg-[#C68B59] hover:text-[#231A15] border border-[#5C4230] text-[#FDFBF7] text-sm font-medium shadow-md transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[46px]"
                   >
                     <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span>Stop speaking</span>
@@ -273,7 +272,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                   <button
                     type="button"
                     onClick={assistant.stopConversation}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[46px]"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1C1512] hover:bg-[#2C211B] border border-[#38281F] text-[#FDFBF7] text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[46px]"
                   >
                     <MicOff className="w-4 h-4" aria-hidden="true" />
                     <span>Turn off mic</span>
@@ -283,9 +282,9 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                 <button
                   type="button"
                   onClick={assistant.stopConversation}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#FFF6EB] hover:bg-[#FFEBD4] border border-[#FF9933] text-slate-900 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[46px]"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2A1715] hover:bg-[#3D201C] border border-red-500/40 text-[#FDFBF7] text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[46px]"
                 >
-                  <MicOff className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
+                  <MicOff className="w-4 h-4 text-red-300" aria-hidden="true" />
                   <span>Stop Microphone</span>
                 </button>
               )}
@@ -294,7 +293,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
             {assistant.errorMessage && (
               <div
                 role="alert"
-                className="mt-3 max-w-md w-full rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-center text-xs sm:text-sm text-red-700"
+                className="mt-3 max-w-md w-full rounded-xl bg-[#2A1715] border border-red-500/40 px-4 py-2.5 text-center text-xs sm:text-sm text-red-200"
               >
                 {assistant.errorMessage}
               </div>
@@ -304,11 +303,11 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
           {/* Primary Action 2: Describe Your Problem (Optional Text Box) */}
           <form
             onSubmit={(e) => void handleSubmitText(e)}
-            className="w-full rounded-2xl bg-[#F8FAFC] border border-slate-200 p-3 focus-within:border-[#000080] focus-within:bg-white transition-colors"
+            className="w-full rounded-2xl bg-[#1C1512] border border-[#38281F] p-3.5 focus-within:border-[#C68B59] transition-colors"
           >
             <label
               htmlFor="problem-description-input"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#D1C7BD] mb-1.5"
             >
               Describe Your Problem
             </label>
@@ -324,13 +323,13 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
                 onKeyDown={handleTextareaKeyDown}
                 placeholder="Describe your problem here."
                 disabled={assistant.isSubmittingText}
-                className="flex-1 resize-none bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none leading-relaxed py-1"
+                className="flex-1 resize-none bg-transparent text-sm text-[#FDFBF7] placeholder:text-[#D1C7BD]/40 focus:outline-none leading-relaxed py-1"
               />
               <button
                 type="submit"
                 disabled={assistant.isSubmittingText || problemText.trim().length === 0}
                 aria-label="Send problem description"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#138808] hover:bg-[#0F6E06] disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[42px] shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#4A3525] hover:bg-[#C68B59] hover:text-[#231A15] disabled:bg-[#1C1512] disabled:text-[#D1C7BD]/30 border border-[#5C4230] text-[#FDFBF7] text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[42px] shrink-0"
               >
                 {assistant.isSubmittingText ? (
                   <>
@@ -346,7 +345,7 @@ export const VoiceAssistantView: React.FC<VoiceAssistantViewProps> = ({
               </button>
             </div>
             {inputHint && (
-              <p className="mt-1.5 text-xs text-[#B45309]">{inputHint}</p>
+              <p className="mt-1.5 text-xs text-[#D4A373]">{inputHint}</p>
             )}
           </form>
         </section>

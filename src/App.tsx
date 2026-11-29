@@ -11,6 +11,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<UserPreferences>({
     preferredLanguage: 'en',
@@ -28,6 +29,7 @@ export default function App() {
           console.error('Failed to load user profile:', err);
         }
         setUser(firebaseUser);
+        setIsDemoMode(false);
       } else {
         setUser(null);
       }
@@ -59,7 +61,11 @@ export default function App() {
 
   const handleSignOut = async () => {
     try {
-      await signOut(auth);
+      if (!isDemoMode) {
+        await signOut(auth);
+      }
+      setIsDemoMode(false);
+      setUser(null);
       setAuthError(null);
     } catch (err) {
       console.error('Sign out failed:', err);
@@ -68,10 +74,10 @@ export default function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-[#231A15] text-[#FDFBF7] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-11 h-11 rounded-full border-2 border-[#FF9933]/35 border-t-[#000080] animate-spin" />
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#000080]">
+          <div className="w-12 h-12 rounded-full border-2 border-[#C68B59]/35 border-t-[#D4A373] animate-spin" />
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#D4A373]">
             KALAM AI
           </p>
         </div>
@@ -79,17 +85,29 @@ export default function App() {
     );
   }
 
+  const effectiveUser =
+    user ||
+    (isDemoMode
+      ? ({
+          uid: 'demo-citizen-user',
+          displayName: 'Demo Citizen',
+          email: 'demo@kalam.ai',
+          getIdToken: async () => 'demo-token-bypass',
+        } as unknown as User)
+      : null);
+
   return (
     <ErrorBoundary>
-      {!user ? (
+      {!effectiveUser ? (
         <WelcomeAuthScreen
           onSignIn={handleGoogleSignIn}
+          onDemoMode={() => setIsDemoMode(true)}
           isSigningIn={isSigningIn}
           errorMessage={authError}
         />
       ) : (
         <VoiceAssistantView
-          user={user}
+          user={effectiveUser}
           initialLanguage={preferences.preferredLanguage}
           initialVoice={preferences.preferredVoice as VoiceLabel}
           initialSpeed={preferences.speechSpeed as SpeechSpeed}

@@ -136,16 +136,7 @@ export function sanitizeReferencesForPersistence(
   return cleaned.length > 0 ? cleaned : undefined;
 }
 
-const WEB_RESEARCH_PATTERNS: RegExp[] = [
-  /\b(gov|government|ministry|department|portal|official\s+website|website|link|url|helpline)\b/i,
-  /\b(grievance|complain|complaint|cpgrams|pgportal|cm\s*cell|cmcell|mudhalvar|ombudsman)\b/i,
-  /\b(garbage|waste|trash|rubbish|sanitation|drainage|sewage|swachh|municipality|municipal|corporation|panchayat|civic|streetlight|pothole|water\s+supply)\b/i,
-  /\b(scholarship|fellowship|stipend|nsp|ssp|umis|application\s+status|check\s+status|track\s+application|apply\s+for)\b/i,
-  /\b(e-?sevai|esevai|tnesevai|ration\s+card|tnpds|aadhaar|aadhar|pan\s+card|passport|voter\s+id|driving\s+licen[cs]e|birth\s+certificate|income\s+certificate|community\s+certificate|caste\s+certificate|nativity|pension|epfo|pf\s+claim|pm-?kisan|ayushman|scheme|yojana|subsidy|tax|gst|land\s+record|patta|chitta|ec\s+online)\b/i,
-  /\b(tamil\s+nadu|chennai|madurai|coimbatore|trichy|salem|india\s+gov)\b/i,
-  /(அரசு|புகார்|உதவித்தொகை|குப்பை|மாநகராட்சி|நகராட்சி|இணையதளம்|விண்ணப்பம்|ரேஷன்|சான்றிதழ்)/,
-  /(सरकार|शिकायत|छात्रवृत्ति|कचरा|नगर\s*निगम|पोर्टल|वेबसाइट|आवेदन|राशन|प्रमाण\s*पत्र)/,
-];
+const CHAT_GREETINGS = /^(hi|hello|hey|greetings|good\s+morning|good\s+evening|thanks|thank\s+you|ok|okay|bye|vanakkam|namaste)\W*$/i;
 
 /**
  * Determines whether a spoken user question likely requires live official
@@ -153,7 +144,9 @@ const WEB_RESEARCH_PATTERNS: RegExp[] = [
  */
 export function isWebResearchNeeded(query: string): boolean {
   const normalized = query.trim();
-  if (normalized.length < 6) return false;
-  return WEB_RESEARCH_PATTERNS.some((pattern) => pattern.test(normalized));
+  if (normalized.length < 3) return false;
+  if (CHAT_GREETINGS.test(normalized)) return false;
+  return true;
 }
+
 

@@ -65,33 +65,33 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
 
       ctx.clearRect(0, 0, size, size);
 
-      // Soft radiant outer halo reacting to real audio state on pure white canvas
+      // Soft radiant outer halo reacting to real audio state against espresso background
       const haloRadius =
         baseRadius +
         24 +
         (currentState === 'listening'
-          ? smoothInput * 30
+          ? smoothInput * 32
           : currentState === 'speaking'
-            ? smoothOutput * 34
+            ? smoothOutput * 36
             : Math.sin(phase * 0.7) * 4);
 
       const haloGrad = ctx.createRadialGradient(cx, cy, baseRadius * 0.65, cx, cy, haloRadius + 24);
       if (currentState === 'speaking') {
-        haloGrad.addColorStop(0, 'rgba(19, 136, 8, 0.24)');
-        haloGrad.addColorStop(0.55, 'rgba(255, 153, 51, 0.14)');
-        haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        haloGrad.addColorStop(0, 'rgba(212, 163, 115, 0.35)');
+        haloGrad.addColorStop(0.55, 'rgba(198, 139, 89, 0.18)');
+        haloGrad.addColorStop(1, 'rgba(35, 26, 21, 0)');
       } else if (currentState === 'listening') {
-        haloGrad.addColorStop(0, 'rgba(255, 153, 51, 0.28)');
-        haloGrad.addColorStop(0.6, 'rgba(0, 0, 128, 0.12)');
-        haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        haloGrad.addColorStop(0, 'rgba(198, 139, 89, 0.4)');
+        haloGrad.addColorStop(0.6, 'rgba(74, 53, 37, 0.2)');
+        haloGrad.addColorStop(1, 'rgba(35, 26, 21, 0)');
       } else if (currentState === 'processing') {
-        haloGrad.addColorStop(0, 'rgba(255, 153, 51, 0.24)');
-        haloGrad.addColorStop(0.65, 'rgba(0, 0, 128, 0.10)');
-        haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        haloGrad.addColorStop(0, 'rgba(198, 139, 89, 0.32)');
+        haloGrad.addColorStop(0.65, 'rgba(74, 53, 37, 0.15)');
+        haloGrad.addColorStop(1, 'rgba(35, 26, 21, 0)');
       } else {
-        haloGrad.addColorStop(0, 'rgba(255, 153, 51, 0.22)');
-        haloGrad.addColorStop(0.65, 'rgba(0, 0, 128, 0.08)');
-        haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        haloGrad.addColorStop(0, 'rgba(198, 139, 89, 0.25)');
+        haloGrad.addColorStop(0.65, 'rgba(74, 53, 37, 0.1)');
+        haloGrad.addColorStop(1, 'rgba(35, 26, 21, 0)');
       }
 
       ctx.fillStyle = haloGrad;
@@ -108,8 +108,8 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
           ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
           ctx.strokeStyle =
             r === 0
-              ? `rgba(255, 153, 51, ${0.42 + smoothInput * 0.45})`
-              : `rgba(0, 0, 128, ${0.24 + smoothInput * 0.35})`;
+              ? `rgba(212, 163, 115, ${0.45 + smoothInput * 0.45})`
+              : `rgba(198, 139, 89, ${0.28 + smoothInput * 0.35})`;
           ctx.lineWidth = 2;
           ctx.stroke();
         }
@@ -119,14 +119,14 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
         ctx.rotate(phase * 1.4);
         ctx.beginPath();
         ctx.arc(0, 0, baseRadius + 16, 0, Math.PI * 0.85);
-        ctx.strokeStyle = 'rgba(255, 153, 51, 0.9)';
+        ctx.strokeStyle = 'rgba(212, 163, 115, 0.9)';
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(0, 0, baseRadius + 16, Math.PI, Math.PI * 1.65);
-        ctx.strokeStyle = 'rgba(19, 136, 8, 0.78)';
+        ctx.strokeStyle = 'rgba(140, 98, 57, 0.85)';
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -147,12 +147,12 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
           else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = 'rgba(19, 136, 8, 0.72)';
+        ctx.strokeStyle = 'rgba(212, 163, 115, 0.78)';
         ctx.lineWidth = 2;
         ctx.stroke();
       }
 
-      // Main circular core
+      // Main circular core with Coffee & Caramel gradients
       const breath = currentState === 'idle' ? Math.sin(phase * 0.65) * 2.5 : 0;
       const audioScale =
         currentState === 'listening'
@@ -172,21 +172,21 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
       );
 
       if (currentState === 'speaking') {
-        coreGrad.addColorStop(0, '#1D4ED8');
-        coreGrad.addColorStop(0.55, '#000080');
-        coreGrad.addColorStop(1, '#00005C');
+        coreGrad.addColorStop(0, '#D4A373');
+        coreGrad.addColorStop(0.55, '#C68B59');
+        coreGrad.addColorStop(1, '#4A3525');
       } else if (currentState === 'listening') {
-        coreGrad.addColorStop(0, '#FFB357');
-        coreGrad.addColorStop(0.32, '#1E3A8A');
-        coreGrad.addColorStop(1, '#000080');
+        coreGrad.addColorStop(0, '#E6C594');
+        coreGrad.addColorStop(0.32, '#C68B59');
+        coreGrad.addColorStop(1, '#3D2C20');
       } else if (currentState === 'processing') {
-        coreGrad.addColorStop(0, '#2563EB');
-        coreGrad.addColorStop(0.55, '#000080');
-        coreGrad.addColorStop(1, '#0F172A');
+        coreGrad.addColorStop(0, '#C68B59');
+        coreGrad.addColorStop(0.55, '#4A3525');
+        coreGrad.addColorStop(1, '#1C1512');
       } else {
-        coreGrad.addColorStop(0, '#1E40AF');
-        coreGrad.addColorStop(0.6, '#000080');
-        coreGrad.addColorStop(1, '#00005C');
+        coreGrad.addColorStop(0, '#8C6239');
+        coreGrad.addColorStop(0.6, '#4A3525');
+        coreGrad.addColorStop(1, '#231A15');
       }
 
       ctx.beginPath();
@@ -194,19 +194,19 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
       ctx.fillStyle = coreGrad;
       ctx.fill();
 
-      // Subtle tricolor-inspired rim highlight
+      // Rim highlight
       ctx.beginPath();
       ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
       ctx.strokeStyle =
         currentState === 'speaking'
-          ? 'rgba(19, 136, 8, 0.65)'
+          ? 'rgba(212, 163, 115, 0.85)'
           : currentState === 'listening'
-            ? 'rgba(255, 153, 51, 0.85)'
-            : 'rgba(0, 0, 128, 0.28)';
+            ? 'rgba(198, 139, 89, 0.95)'
+            : 'rgba(140, 98, 57, 0.5)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Inner crisp waveform bars or quiet microphone-ready pulse lines
+      // Inner waveform bars
       if (currentState === 'listening' || currentState === 'speaking') {
         const barCount = 5;
         const barSpacing = 11;
@@ -224,13 +224,12 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
           const bx = startX + b * barSpacing;
           const by = cy - barHeight / 2;
 
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+          ctx.fillStyle = 'rgba(253, 251, 247, 0.96)';
           ctx.beginPath();
           ctx.roundRect(bx - 2.5, by, 5, barHeight, 2.5);
           ctx.fill();
         }
       } else {
-        // Subtle idle emblem lines inside the orb
         const barHeights = [14, 24, 34, 24, 14];
         const barSpacing = 11;
         const startX = cx - ((barHeights.length - 1) * barSpacing) / 2;
@@ -238,7 +237,7 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
           const h = barHeights[b] + Math.sin(phase * 1.1 + b * 0.6) * 2;
           const bx = startX + b * barSpacing;
           const by = cy - h / 2;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.fillStyle = 'rgba(253, 251, 247, 0.88)';
           ctx.beginPath();
           ctx.roundRect(bx - 2.25, by, 4.5, h, 2.25);
           ctx.fill();
@@ -261,7 +260,7 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({
         aria-label={STATE_ARIA_LABEL[state]}
         data-testid="voice-orb-button"
         data-orb-state={state}
-        className="group relative flex items-center justify-center w-44 h-44 sm:w-52 sm:h-52 lg:w-56 lg:h-56 rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF9933]/70 transition-transform duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+        className="group relative flex items-center justify-center w-44 h-44 sm:w-52 sm:h-52 lg:w-56 lg:h-56 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C68B59] transition-transform duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
       >
         <canvas
           ref={canvasRef}

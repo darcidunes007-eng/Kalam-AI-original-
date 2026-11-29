@@ -98,14 +98,6 @@ export function resolveSearchConfig(): ResolvedSearchConfig {
     };
   }
 
-  if (searchApiKey && !searchApiKey.startsWith('AIza')) {
-    return {
-      provider: 'serper',
-      apiKey: searchApiKey,
-      geminiSynthesisKey: geminiApiKey || undefined,
-    };
-  }
-
   const resolvedGoogleKey = searchApiKey || googleApiKey || geminiApiKey;
   if (resolvedGoogleKey) {
     const fallbackGeminiKey =

@@ -239,13 +239,14 @@ test('transcript reference attachment preserves references across streaming merg
   assert.equal(list[0].references?.length, 1);
 });
 
-test('isWebResearchNeeded detects all government, civic, grievance, and scholarship queries', () => {
+test('isWebResearchNeeded detects substantive citizen queries and filters casual greetings', () => {
   assert.equal(isWebResearchNeeded('Where can I complain about garbage accumulation in my locality?'), true);
   assert.equal(isWebResearchNeeded('How can I check my scholarship application status?'), true);
   assert.equal(isWebResearchNeeded('How can I submit a grievance to the Tamil Nadu government?'), true);
   assert.equal(isWebResearchNeeded('Where can I apply for government scholarships?'), true);
   assert.equal(isWebResearchNeeded('குப்பை புகார் எங்கே பதிவு செய்வது?'), true);
-  assert.equal(isWebResearchNeeded('Good morning, how are you?'), false);
+  assert.equal(isWebResearchNeeded('Good morning'), false);
+  assert.equal(isWebResearchNeeded('Hello'), false);
 });
 
 test('parseGroundedGuidance extracts structured sections and researchOfficialPortals preserves grounded official links', async () => {
@@ -513,9 +514,9 @@ test('resolveSearchConfig selects configured backend search provider and never l
     process.env.SEARCH_API_KEY = 'BSA_test_secret_456';
     assert.equal(resolveSearchConfig().provider, 'brave');
 
-    // Non-AIza SEARCH_API_KEY without explicit prefix -> serper
+    // Explicit SERPER_API_KEY -> serper provider
     clearAll();
-    process.env.SEARCH_API_KEY = 'serper_hex_token_789';
+    process.env.SERPER_API_KEY = 'serper_hex_token_789';
     assert.equal(resolveSearchConfig().provider, 'serper');
 
     // GOOGLE_CSE_ID + SEARCH_API_KEY -> google_cse

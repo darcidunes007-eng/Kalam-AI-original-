@@ -15,8 +15,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #0f172a;
+    background-color: #231A15;
+    color: #FDFBF7;
   }
 
   h1,
@@ -51,6 +51,21 @@
   50% {
     transform: scale(1.04);
     opacity: 1;
+  }
+}
+
+@keyframes cloud-flow-slow {
+  0% {
+    border-radius: 40% 60% 50% 50% / 40% 50% 60% 50%;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 55% 45% 60% 40% / 50% 40% 50% 60%;
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    border-radius: 40% 60% 50% 50% / 40% 50% 60% 50%;
+    transform: rotate(360deg) scale(1);
   }
 }
 
