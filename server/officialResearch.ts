@@ -33,6 +33,60 @@ export interface GroundingResearchResult {
   searchQueries: string[];
   unverifiedWarning?: string;
 }
+export function buildTamilNaduGrievanceFallback(): GroundingResearchResult {
+  return {
+    understanding:
+      'The user wants to submit a public or civic grievance in Tamil Nadu.',
+    department:
+      'Tamil Nadu CM Helpline – Mudhalvarin Mugavari',
+    summary:
+      'Live search is temporarily unavailable because the search quota has been exhausted. The following is a known Tamil Nadu government grievance portal, but it has not been live-verified during this request.',
+    references: [
+      {
+        title: 'Tamil Nadu CM Helpline – Mudhalvarin Mugavari',
+        url: 'https://cmhelpline.tnega.org/portal/en/home',
+        purpose:
+          'Known official Tamil Nadu grievance portal for public issues and government service complaints. Not live-verified during this request.',
+        howToUse:
+          'Sign in using your mobile number and OTP or your account credentials. Select File a Grievance, describe your issue, complete the form and submit. Save the acknowledgement to track your complaint.',
+        domain: 'cmhelpline.tnega.org',
+        isOfficialGov: true,
+        verified: false,
+      },
+      {
+        title: 'Tamil Nadu CM Helpline – Official FAQs',
+        url: 'https://cmhelpline.tnega.org/portal/en/kb/articles/tamil-nadu-cm-helpline-faqs',
+        purpose:
+          'Official guidance about complaint submission, categories and tracking.',
+        howToUse:
+          'Refer to the FAQs for additional complaint-submission instructions and alternative contact methods.',
+        domain: 'cmhelpline.tnega.org',
+        isOfficialGov: true,
+        verified: false,
+      },
+    ],
+    requiredDocuments: [
+      'Mobile number for OTP login',
+      'Complaint details, including date and exact location',
+      'Supporting photograph or document, if available',
+    ],
+    nextSteps: [
+      'Open the Tamil Nadu CM Helpline portal.',
+      'Sign in using your mobile number and OTP or account credentials.',
+      'Select File a Grievance.',
+      'Describe the problem clearly, including the location, date and nearby landmark.',
+      'If you do not know the responsible department, choose Other Petitions.',
+      'Attach supporting evidence if available and submit the complaint.',
+      'Save the acknowledgement number and track the complaint under My Dashboard.',
+      'You can also call the CM Helpline at 1100, which operates from 7 AM to 10 PM daily.',
+    ],
+    portalLanguageNotes:
+      'Complaints can be submitted in Tamil or English.',
+    searchQueries: [],
+    unverifiedWarning:
+      'Live search quota is exhausted. These are known official portal references, but they have not been live-verified during this request. Please confirm current details on the portal.',
+  };
+}
 
 export function parseQuotaMetadata(err: unknown): {
   isDailyQuota: boolean;

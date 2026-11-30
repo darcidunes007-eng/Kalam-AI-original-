@@ -21,6 +21,7 @@ import {
   parseQuotaMetadata,
   ResearchQuotaError,
   researchOfficialPortalsWithEnv,
+  buildTamilNaduGrievanceFallback,
   SearchNotConfiguredError,
   type GroundingResearchResult,
 } from './officialResearch.ts';
@@ -611,27 +612,60 @@ export function attachLiveWebSocketHandler(ws: WebSocket) {
                           console.error('Official portal lookup failed:', err instanceof Error ? err.message : err);
                         }
                         const errMessage = err instanceof Error ? err.message : String(err);
-                        liveSession.sendToolResponse({
-                          functionResponses: [
-                            {
-                              id: callId,
-                              name: callName,
-                              response: {
-                                originalQuery: preservedQuestion,
-                                summary: isQuota
-                                  ? `Live web verification is temporarily unavailable right now because the daily search quota is exhausted. Acknowledge the user's question ("${preservedQuestion}"), clearly explain that live website verification is temporarily unavailable, NEVER invent or guess any government URLs, offer general guidance on which department typically handles this, and let them know they can keep talking or tap "Retry search" in the transcript panel later.`
-                                  : isUnconfigured
-                                    ? 'Live web search API key is not configured yet. Explain the general relevant department clearly, state honestly that live website verification is unavailable, and do NOT invent any URLs.'
-                                    : 'Live web verification encountered a temporary error. Explain the general relevant department cleanly, state honestly that live website verification is temporarily unavailable, and do NOT invent any URLs.',
-                                references: [],
-                                quotaExceeded: isQuota,
-                                errorDetail: errMessage.slice(0, 200),
-                                unverifiedWarning:
-                                  'Live verification unavailable; strictly do NOT fabricate or mention any guessed URLs.',
-                              },
-                            },
-                          ],
-                        });
+
+const isTamilNaduRequest =
+  !regionText ||
+  /tamil\s*nadu|chennai|coimbatore|madurai|tiruchirappalli|salem|tirunelveli|erode|vellore|thoothukudi|tiruppur|kanchipuram|thanjavur/i.test(
+    `${regionText} ${queryText} ${preservedQuestion}`,
+  );
+
+const isGrievanceRequest =
+  /complaint|grievance|petition|public issue|civic|garbage|waste|streetlight|street light|water|drain|road|sanitation|sewage|pothole/i.test(
+    `${queryText} ${preservedQuestion}`,
+  );
+
+const fallback =
+  isQuota && isTamilNaduRequest && isGrievanceRequest
+    ? buildTamilNaduGrievanceFallback()
+    : null;
+
+if (fallback) {
+  sendJson(ws, {
+    type: 'official_references',
+    references: fallback.references,
+  });
+}
+
+liveSession.sendToolResponse({
+  functionResponses: [
+    {
+      id: callId,
+      name: callName,
+      response: fallback
+        ? {
+            ...fallback,
+            originalQuery: preservedQuestion,
+            quotaExceeded: true,
+            summary:
+              `${fallback.summary} Explain the complaint submission steps, mention helpline 1100, and clearly tell the user that these official links were not live-verified during this request.`,
+            errorDetail: errMessage.slice(0, 200),
+          }
+        : {
+            originalQuery: preservedQuestion,
+            summary: isQuota
+              ? `Live web verification is temporarily unavailable. Explain this honestly, provide general guidance about the relevant department, and do not invent government URLs.`
+              : isUnconfigured
+                ? 'Live web search API key is not configured. Explain the relevant department and do not invent URLs.'
+                : 'Live web verification encountered a temporary error. Explain this honestly and do not invent URLs.',
+            references: [],
+            quotaExceeded: isQuota,
+            errorDetail: errMessage.slice(0, 200),
+            unverifiedWarning:
+              'Live verification unavailable; do not fabricate government URLs.',
+          },
+    },
+  ],
+});
                       }
                     }
                   })();
